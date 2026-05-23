@@ -23,8 +23,9 @@ export default function Dashboard() {
 
         setStats({
           total: data.length,
-          perdu: data.filter((d: any) => d.statut === "PERDU").length,
-          trouve: data.filter((d: any) => d.statut === "TROUVE").length,
+          perdu: data.filter((d: any) => d.typeDeclaration === "PERDU").length,
+          trouve: data.filter((d: any) => d.typeDeclaration === "TROUVE").length,
+          
         });
       })
       .catch(() => {
@@ -118,11 +119,11 @@ export default function Dashboard() {
           </div>
 
           <span className={`text-xs px-3 py-1 rounded-full ${
-            d.statut === "PERDU"
+            d.typeDeclaration === "PERDU"
               ? "bg-red-100 text-red-600"
               : "bg-green-100 text-green-600"
           }`}>
-            {d.statut}
+            {d.typeDeclaration}
           </span>
 
         </div>

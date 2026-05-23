@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { Trash2, Camera } from "lucide-react";
+import { toast } from "react-toastify";
+
 import API from "../services/api";
 
 export default function FormTrouve() {
@@ -7,7 +9,7 @@ export default function FormTrouve() {
   const [type, setType] = useState("");
   const [lieu, setLieu] = useState("");
   const [date, setDate] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [imageFill, setImageFill] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<any>({});
   const [loading, setLoading] = useState(false);
@@ -25,14 +27,17 @@ export default function FormTrouve() {
     if (!type) newErrors.type = "Type obligatoire";
     if (!lieu) newErrors.lieu = "Lieu obligatoire";
     if (!date) newErrors.date = "Date obligatoire";
-    if (!photo) newErrors.photo = "Photo obligatoire";
+    if (!imageFill) newErrors.imageFill = "Image obligatoire";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async () => {
-    if (!validate()) return;
+    if (!validate()) {
+      toast.warning("Veuillez remplir tous les champs ⚠️");
+      return;
+    }
 
     setLoading(true);
 
@@ -42,21 +47,21 @@ export default function FormTrouve() {
       formData.append("typePiece", type);
       formData.append("lieu", lieu);
       formData.append("date", date);
-      formData.append("statut", "TROUVE");
+      formData.append("typeDeclaration", "TROUVE");
 
-      if (photo) {
-        formData.append("image", photo);
+      if (imageFill) {
+        formData.append("file", imageFill);
       }
 
-      await API.post("/declaration/create", formData);
+      await API.post("/declaration/found", formData);
 
-      setSuccess(true);
+      toast.success("Déclaration envoyée avec succès ✅");
       handleReset();
 
       setTimeout(() => setSuccess(false), 3000);
 
     } catch (err) {
-      alert("Erreur lors de l'envoi");
+      toast.error("Erreur serveur ❌");
     } finally {
       setLoading(false);
     }
@@ -66,13 +71,13 @@ export default function FormTrouve() {
     setType("");
     setLieu("");
     setDate("");
-    setPhoto(null);
+    setImageFill(null);
     setPreview(null);
     setErrors({});
   };
 
   const removeImage = () => {
-    setPhoto(null);
+    setImageFill(null);
     setPreview(null);
   };
 
@@ -135,7 +140,7 @@ export default function FormTrouve() {
         {/* PHOTO */}
         <div>
 
-          {!photo ? (
+          {!imageFill ? (
             <div className="border-2 border-dashed rounded-xl p-6 md:p-8 text-center">
 
               <input
@@ -145,7 +150,7 @@ export default function FormTrouve() {
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) {
-                    setPhoto(file);
+                    setImageFill(file);
                     setPreview(URL.createObjectURL(file));
                   }
                 }}

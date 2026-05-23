@@ -4,6 +4,8 @@ import API from "../services/api";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "react-toastify";
+
 
 export default function Register() {
 
@@ -21,7 +23,7 @@ export default function Register() {
 
   const [errors, setErrors] = useState<any>({});
 
-  // 🔥 VALIDATION LIVE
+  //  VALIDATION LIVE
   const validate = () => {
     let newErrors: any = {};
 
@@ -48,7 +50,10 @@ export default function Register() {
 
   const handleRegister = async () => {
 
-    if (!validate()) return;
+     if (!validate()) {
+      toast.warning("Veuillez remplir tous les champs ⚠️");
+      return;
+    }
 
     setLoading(true);
 
@@ -61,7 +66,7 @@ export default function Register() {
         password,
       });
 
-      alert(res.data.message);
+      toast.success(res.data.message);
       navigate("/login");
 
     } catch (err) {
@@ -73,9 +78,9 @@ export default function Register() {
 
   return (
     <>
-      <Navbar />
+      <Navbar /> 
 
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 mt-30">
 
         <div className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg space-y-4">
 
@@ -84,7 +89,7 @@ export default function Register() {
           </h1>
 
           <p className="text-center text-gray-500">
-            Créer un compte
+            Créer votre compte
           </p>
 
           {/* NOM PRENOM */}

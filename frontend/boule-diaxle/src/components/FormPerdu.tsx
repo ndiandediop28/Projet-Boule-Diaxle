@@ -1,15 +1,27 @@
 import { useState, useEffect } from "react";
-import { Trash2, Camera, Upload } from "lucide-react";
+import { Trash2, Camera, } from "lucide-react";
+import { toast } from "react-toastify";
 import API from "../services/api";
 
 export default function FormPerdu() {
 
-  const [form, setForm] = useState<any>({});
+  const [form, setForm] = useState<any>({
+    nom: "",
+    prenom: "",
+    numeroCarte: "",
+    dateNaissance: "",
+    typePiece: "",
+    lieu: "",
+    date: "",
+    image: null
+  });
+
   const [preview, setPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
+  //  éviter bug React
   useEffect(() => {
     return () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -33,35 +45,52 @@ export default function FormPerdu() {
   };
 
   const handleSubmit = async () => {
-    if (!validate()) return;
-
+ if (!validate()) {
+    toast.warning("Veuillez remplir tous les champs ⚠️");
+    return;
+  }
     setLoading(true);
 
     const formData = new FormData();
 
     Object.keys(form).forEach((key) => {
-      if (form[key]) formData.append(key, form[key]);
+      if (form[key]) {
+        formData.append(key, form[key]);
+      }
     });
 
-    formData.append("statut", "PERDU");
+    formData.append("typeDeclaration", "PERDU");
 
     try {
-      await API.post("/declaration/create", formData);
+      await API.post("/declaration", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      });
 
-      setSuccess(true);
-      handleReset();
+toast.success("Déclaration envoyée avec succès ✅");   
+   handleReset();
 
       setTimeout(() => setSuccess(false), 3000);
 
     } catch (err) {
-      alert("Erreur serveur");
-    }
+      console.error(err);
+toast.error("Erreur serveur ❌");    }
 
     setLoading(false);
   };
 
   const handleReset = () => {
-    setForm({});
+    setForm({
+      nom: "",
+      prenom: "",
+      numeroCarte: "",
+      dateNaissance: "",
+      typePiece: "",
+      lieu: "",
+      date: "",
+      image: null
+    });
     setPreview(null);
     setErrors({});
   };
@@ -76,14 +105,12 @@ export default function FormPerdu() {
 
       <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg p-8 space-y-6 border border-red-100">
 
-        {/* SUCCESS */}
         {success && (
           <div className="bg-green-100 text-green-700 p-3 rounded-xl text-center">
             ✅ Déclaration envoyée avec succès
           </div>
         )}
 
-        {/* TITLE */}
         <h2 className="text-2xl font-bold text-gray-800">
           Déclarer une pièce perdue
         </h2>
@@ -93,6 +120,7 @@ export default function FormPerdu() {
 
           <div>
             <input
+              value={form.nom}
               placeholder="Nom"
               onChange={(e) => setForm({ ...form, nom: e.target.value })}
               className="w-full p-3 border rounded-xl"
@@ -102,6 +130,7 @@ export default function FormPerdu() {
 
           <div>
             <input
+              value={form.prenom}
               placeholder="Prénom"
               onChange={(e) => setForm({ ...form, prenom: e.target.value })}
               className="w-full p-3 border rounded-xl"
@@ -114,7 +143,8 @@ export default function FormPerdu() {
         {/* NUMERO */}
         <div>
           <input
-            placeholder="Numéro de la pièce ex: 123456789"
+            value={form.numeroCarte}
+            placeholder="Numéro de la pièce"
             onChange={(e) => setForm({ ...form, numeroCarte: e.target.value })}
             className="w-full p-3 border rounded-xl"
           />
@@ -123,8 +153,9 @@ export default function FormPerdu() {
 
         {/* DATE NAISSANCE */}
         <div>
-          <input placeholder="Date de naissance"
-            type="date" 
+          <input
+            value={form.dateNaissance}
+            type="date"
             onChange={(e) => setForm({ ...form, dateNaissance: e.target.value })}
             className="w-full p-3 border rounded-xl"
           />
@@ -134,6 +165,7 @@ export default function FormPerdu() {
         {/* TYPE */}
         <div>
           <select
+            value={form.typePiece}
             onChange={(e) => setForm({ ...form, typePiece: e.target.value })}
             className="w-full p-3 border rounded-xl"
           >
@@ -150,6 +182,7 @@ export default function FormPerdu() {
 
           <div>
             <input
+              value={form.lieu}
               placeholder="Lieu de perte"
               onChange={(e) => setForm({ ...form, lieu: e.target.value })}
               className="w-full p-3 border rounded-xl"
@@ -158,17 +191,16 @@ export default function FormPerdu() {
           </div>
 
           <div>
-            <input placeholder="Date de perte"
+            <input
+              value={form.date}
               type="date"
               onChange={(e) => setForm({ ...form, date: e.target.value })}
               className="w-full p-3 border rounded-xl"
             />
             {errors.date && <p className="text-red-500 text-xs">{errors.date}</p>}
-            
           </div>
 
         </div>
-        
 
         {/* PHOTO */}
         <div className="space-y-2">
@@ -177,13 +209,16 @@ export default function FormPerdu() {
             Photo (optionnelle)
           </label>
 
+          <p className="text-xs text-gray-400">
+            L'image est facultative mais recommandée
+          </p>
+
           {!form.image ? (
-            <div className="border-2 border-dashed rounded-2xl p-10 text-center hover:bg-gray-50 transition">
+            <div className="border-2 border-dashed rounded-2xl p-10 text-center">
 
               <input
                 type="file"
                 accept="image/*"
-                capture="environment"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) {
@@ -196,56 +231,24 @@ export default function FormPerdu() {
               />
 
               <label htmlFor="upload" className="cursor-pointer block">
-                <div className="flex justify-center gap-4 text-gray-400 mb-3">
-                  <Camera size={30} />
-                  <Upload size={30} />
-                </div>
-
-                <p className="font-medium text-gray-600">
-                  Ajouter une photo
-                </p>
-
-                <p className="text-sm text-gray-400">
-                  Optionnelle — aide à améliorer la recherche
-                </p>
+                <Camera size={30} className="mx-auto text-gray-400" />
+                <p className="mt-2 text-gray-600">Ajouter une photo</p>
               </label>
 
             </div>
           ) : (
             <div className="relative">
-
               <img
-                src={preview || ""}
+                src={preview!}
                 className="w-full h-64 object-cover rounded-2xl"
               />
 
-              <div className="absolute top-3 right-3 flex gap-2">
-
-                <label className="bg-white p-2 rounded-full shadow cursor-pointer">
-                  <Upload size={18} />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setForm({ ...form, image: file });
-                        setPreview(URL.createObjectURL(file));
-                      }
-                    }}
-                    className="hidden"
-                  />
-                </label>
-
-                <button
-                  onClick={removeImage}
-                  className="bg-red-500 text-white p-2 rounded-full"
-                >
-                  <Trash2 size={18} />
-                </button>
-
-              </div>
-
+              <button
+                onClick={removeImage}
+                className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full"
+              >
+                <Trash2 size={18} />
+              </button>
             </div>
           )}
 
@@ -254,9 +257,11 @@ export default function FormPerdu() {
         {/* BUTTONS */}
         <div className="flex justify-between items-center pt-4">
 
+          {/* 🔥 bouton annuler FIX */}
           <button
+            type="button"
             onClick={handleReset}
-            className="text-gray-500 hover:text-gray-700"
+            className="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300"
           >
             Annuler
           </button>
@@ -264,11 +269,8 @@ export default function FormPerdu() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="bg-red-600 text-white px-6 py-3 rounded-xl hover:bg-red-700 flex items-center gap-2"
+            className="bg-red-600 text-white px-6 py-3 rounded-xl hover:bg-red-700"
           >
-            {loading && (
-              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            )}
             {loading ? "Envoi..." : "Déclarer"}
           </button>
 

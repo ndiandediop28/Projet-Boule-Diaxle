@@ -4,6 +4,8 @@ import API from "../services/api";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "react-toastify";
+
 
 export default function Login() {
 
@@ -18,11 +20,12 @@ export default function Login() {
   const handleLogin = async () => {
 
     if (!email || !password) {
-      setError("Tous les champs sont obligatoires");
+      toast.warning("Veuillez remplir tous les champs ⚠️");
       return;
+      
     }
 
-    setLoading(true);
+    toast.dismiss();
     setError("");
 
     try {
@@ -50,7 +53,7 @@ export default function Login() {
     <>
       <Navbar />
 
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 mt-10 px-4">
 
         <div className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
 
@@ -101,7 +104,7 @@ export default function Login() {
           <button
             onClick={handleLogin}
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition"
+            className="w-full bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition curser pointer"
           >
             {loading ? "Connexion..." : "Se connecter"}
           </button>
